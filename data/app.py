@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
+from pathlib import Path
 import plotly.express as px
 
 st.set_page_config(page_title="SokoPulse | Kenya Food Price Alert", layout="wide")
@@ -10,6 +11,15 @@ st.set_page_config(page_title="SokoPulse | Kenya Food Price Alert", layout="wide
 def load_artifacts():
     model = joblib.load("Models/cc_rf_model")
     scaler = joblib.load("Models/scaler")
+    return model, scaler
+
+
+BASE_DIR = Path(__file__).resolve().parent
+
+@st.cache_resource
+def load_artifacts():
+    model = joblib.load(BASE_DIR / "Models" / "cc_rf_model")
+    scaler = joblib.load(BASE_DIR / "Models" / "scaler")
     return model, scaler
 
 @st.cache_data
@@ -102,7 +112,7 @@ st.plotly_chart(fig, use_container_width=True)
 # Market Map Snapshot (latest month across all 233 markets)
 st.subheader("Kenya Markets Overview (Latest Month Maize Prices)")
 latest_all = df[df["price_date"] == df["price_date"].max()]
-map_fig = px.scatter_mapbox(
+map_fig = px.scatter_map(    
     latest_all,
     lat="lat",
     lon="lon",
@@ -113,7 +123,7 @@ map_fig = px.scatter_mapbox(
     color_continuous_scale="YlOrRd",
     zoom=5,
     center={"lat": 0.5, "lon": 37.9},
-    mapbox_style="open-street-map",
+    map_style="open-street-map",
     height=450,
 )
 st.plotly_chart(map_fig, use_container_width=True)
