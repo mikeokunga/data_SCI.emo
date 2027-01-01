@@ -7,13 +7,6 @@ import plotly.express as px
 
 st.set_page_config(page_title="SokoPulse | Kenya Food Price Alert", layout="wide")
 
-@st.cache_resource
-def load_artifacts():
-    model = joblib.load("Models/cc_rf_model")
-    scaler = joblib.load("Models/scaler")
-    return model, scaler
-
-
 BASE_DIR = Path(__file__).resolve().parent
 
 @st.cache_resource
@@ -24,8 +17,9 @@ def load_artifacts():
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("KEN_Food_Prices_Analysis_Ready_2007_2026.csv")
-    df["price_date"] = pd.to_datetime(df["price_date"])
+    # If the CSV is in the same 'data/' folder as app.py:
+    csv_path = BASE_DIR / "KEN_Food_Prices_Analysis_Ready_2007_2026.csv"
+    df = pd.read_csv(csv_path, parse_dates=["price_date"])
     df = df.sort_values(["mkt_name", "price_date"]).reset_index(drop=True)
     # Match exact LabelEncoder alphabetical ordering used during training
     df["region_enc"] = df["region"].astype("category").cat.codes
